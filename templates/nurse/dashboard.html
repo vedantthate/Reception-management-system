@@ -1,0 +1,199 @@
+{% extends 'nurse/base.html' %}
+
+{% block content %}
+    <!-- Stats Cards -->
+    <div class="stats-container" style="margin-top:80px;">
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-users"></i>
+            </div>
+            <div class="stat-value">24</div>
+            <div class="stat-label">Patients Today</div>
+            <div class="stat-change positive">
+                <i class="fas fa-arrow-up"></i> 12% from yesterday
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-calendar-check"></i>
+            </div>
+            <div class="stat-value">8</div>
+            <div class="stat-label">Appointments</div>
+            <div class="stat-change positive">
+                <i class="fas fa-arrow-up"></i> 5% from yesterday
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-user-plus"></i>
+            </div>
+            <div class="stat-value">5</div>
+            <div class="stat-label">New Registrations</div>
+            <div class="stat-change negative">
+                <i class="fas fa-arrow-down"></i> 3% from yesterday
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-clock"></i>
+            </div>
+            <div class="stat-value">2</div>
+            <div class="stat-label">Pending Tasks</div>
+            <div class="stat-change positive">
+                <i class="fas fa-arrow-up"></i> All completed
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Patients Table -->
+    <div class="recent-patients">
+        <div class="card-header">
+            <h5>Recent Patient Registrations</h5>
+            <a href="#" class="btn-view-all">View All <i class="fas fa-arrow-right ms-1"></i></a>
+        </div>
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Patient</th>
+                        <th>Age</th>
+                        <th>Gender</th>
+                        <th>Registration Date</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>
+                            <div class="patient-info">
+                                <img src="https://picsum.photos/seed/patient1/35/35.jpg" alt="Patient" class="patient-avatar">
+                                <div>
+                                    <div class="patient-name">John Smith</div>
+                                    <div class="patient-id">ID: P1001</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>45</td>
+                        <td>Male</td>
+                        <td>2023-06-15</td>
+                        <td><span class="status-badge active">Active</span></td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="btn-action btn-view" title="View">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                <button class="btn-action btn-edit" title="Edit">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <div class="patient-info">
+                                <img src="https://picsum.photos/seed/patient2/35/35.jpg" alt="Patient" class="patient-avatar">
+                                <div>
+                                    <div class="patient-name">Emily Johnson</div>
+                                    <div class="patient-id">ID: P1002</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>32</td>
+                        <td>Female</td>
+                        <td>2023-06-14</td>
+                        <td><span class="status-badge active">Active</span></td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="btn-action btn-view" title="View">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                <button class="btn-action btn-edit" title="Edit">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <div class="patient-info">
+                                <img src="https://picsum.photos/seed/patient3/35/35.jpg" alt="Patient" class="patient-avatar">
+                                <div>
+                                    <div class="patient-name">Michael Brown</div>
+                                    <div class="patient-id">ID: P1003</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>28</td>
+                        <td>Male</td>
+                        <td>2023-06-13</td>
+                        <td><span class="status-badge pending">Pending</span></td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="btn-action btn-view" title="View">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                <button class="btn-action btn-edit" title="Edit">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <div class="patient-info">
+                                <img src="https://picsum.photos/seed/patient4/35/35.jpg" alt="Patient" class="patient-avatar">
+                                <div>
+                                    <div class="patient-name">Sarah Davis</div>
+                                    <div class="patient-id">ID: P1004</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>51</td>
+                        <td>Female</td>
+                        <td>2023-06-12</td>
+                        <td><span class="status-badge active">Active</span></td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="btn-action btn-view" title="View">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                <button class="btn-action btn-edit" title="Edit">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <div class="patient-info">
+                                <img src="https://picsum.photos/seed/patient5/35/35.jpg" alt="Patient" class="patient-avatar">
+                                <div>
+                                    <div class="patient-name">Robert Wilson</div>
+                                    <div class="patient-id">ID: P1005</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>37</td>
+                        <td>Male</td>
+                        <td>2023-06-11</td>
+                        <td><span class="status-badge active">Active</span></td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="btn-action btn-view" title="View">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                <button class="btn-action btn-edit" title="Edit">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% endblock %}

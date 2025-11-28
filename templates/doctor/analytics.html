@@ -1,0 +1,416 @@
+{% extends 'doctor/base.html' %}
+
+{% block title %}Analytics - Doctor Dashboard{% endblock %}
+
+{% block content %}
+    <!-- Page Header -->
+    <div class="page-header mb-4">
+        <h2 class="mb-0">Analytics Dashboard</h2>
+        <p class="text-muted">Comprehensive insights into your practice performance</p>
+    </div>
+
+    <!-- Date Range Filter -->
+    <div class="date-filter mb-4">
+        <div class="card">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col-md-6">
+                        <h5 class="card-title mb-0">Select Date Range</h5>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="d-flex gap-2 justify-content-md-end">
+                            <button class="btn btn-sm btn-outline-secondary" onclick="setDateRange('week')">Last Week</button>
+                            <button class="btn btn-sm btn-outline-secondary" onclick="setDateRange('month')">Last Month</button>
+                            <button class="btn btn-sm btn-outline-secondary" onclick="setDateRange('quarter')">Last Quarter</button>
+                            <button class="btn btn-sm btn-outline-secondary" onclick="setDateRange('year')">Last Year</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="row mt-3">
+                    <div class="col-md-4">
+                        <label>From Date</label>
+                        <input type="date" class="form-control" id="fromDate">
+                    </div>
+                    <div class="col-md-4">
+                        <label>To Date</label>
+                        <input type="date" class="form-control" id="toDate">
+                    </div>
+                    <div class="col-md-4 d-flex align-items-end">
+                        <button class="btn btn-primary w-100" onclick="applyDateFilter()">Apply Filter</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Summary Statistics -->
+    <div class="stats-container mb-4">
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-users"></i>
+            </div>
+            <div class="stat-value">342</div>
+            <div class="stat-label">Total Patients</div>
+            <div class="stat-change positive">
+                <i class="fas fa-arrow-up"></i> 12% from last period
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-calendar-check"></i>
+            </div>
+            <div class="stat-value">1,284</div>
+            <div class="stat-label">Total Visits</div>
+            <div class="stat-change positive">
+                <i class="fas fa-arrow-up"></i> 8% from last period
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-file-medical"></i>
+            </div>
+            <div class="stat-value">856</div>
+            <div class="stat-label">Medical Records</div>
+            <div class="stat-change positive">
+                <i class="fas fa-arrow-up"></i> 15% from last period
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-prescription-bottle-alt"></i>
+            </div>
+            <div class="stat-value">642</div>
+            <div class="stat-label">Prescriptions</div>
+            <div class="stat-change negative">
+                <i class="fas fa-arrow-down"></i> 3% from last period
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Section -->
+    <div class="row">
+        <!-- Patient Visits Over Time -->
+        <div class="col-lg-8 mb-4">
+            <div class="chart-card">
+                <h5>Patient Visits Over Time</h5>
+                <div class="chart-container" style="height: 400px;">
+                    <canvas id="visitsOverTimeChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Diagnosis Distribution -->
+        <div class="col-lg-4 mb-4">
+            <div class="chart-card">
+                <h5>Diagnosis Distribution</h5>
+                <div class="chart-container" style="height: 400px;">
+                    <canvas id="diagnosisChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Age Group Distribution -->
+        <div class="col-lg-6 mb-4">
+            <div class="chart-card">
+                <h5>Patient Age Group Distribution</h5>
+                <div class="chart-container" style="height: 350px;">
+                    <canvas id="ageGroupChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Appointment Status -->
+        <div class="col-lg-6 mb-4">
+            <div class="chart-card">
+                <h5>Appointment Status</h5>
+                <div class="chart-container" style="height: 350px;">
+                    <canvas id="appointmentStatusChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Revenue Analysis -->
+    <div class="row">
+        <div class="col-12 mb-4">
+            <div class="chart-card">
+                <h5>Revenue Analysis</h5>
+                <div class="chart-container" style="height: 350px;">
+                    <canvas id="revenueChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Top Diagnoses Table -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="mb-0">Top Diagnoses</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Diagnosis</th>
+                            <th>Count</th>
+                            <th>Percentage</th>
+                            <th>Avg. Age</th>
+                            <th>Trend</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Hypertension</td>
+                            <td>142</td>
+                            <td>18.5%</td>
+                            <td>58</td>
+                            <td><span class="text-success"><i class="fas fa-arrow-up"></i> 12%</span></td>
+                        </tr>
+                        <tr>
+                            <td>Diabetes</td>
+                            <td>98</td>
+                            <td>12.8%</td>
+                            <td>52</td>
+                            <td><span class="text-success"><i class="fas fa-arrow-up"></i> 8%</span></td>
+                        </tr>
+                        <tr>
+                            <td>Migraine</td>
+                            <td>76</td>
+                            <td>9.9%</td>
+                            <td>38</td>
+                            <td><span class="text-danger"><i class="fas fa-arrow-down"></i> 3%</span></td>
+                        </tr>
+                        <tr>
+                            <td>Asthma</td>
+                            <td>65</td>
+                            <td>8.5%</td>
+                            <td>34</td>
+                            <td><span class="text-success"><i class="fas fa-arrow-up"></i> 5%</span></td>
+                        </tr>
+                        <tr>
+                            <td>Back Pain</td>
+                            <td>58</td>
+                            <td>7.6%</td>
+                            <td>45</td>
+                            <td><span class="text-success"><i class="fas fa-arrow-up"></i> 15%</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Initialize Charts
+    document.addEventListener('DOMContentLoaded', function() {
+        // Patient Visits Over Time Chart
+        const visitsOverTimeCtx = document.getElementById('visitsOverTimeChart').getContext('2d');
+        new Chart(visitsOverTimeCtx, {
+            type: 'line',
+            data: {
+                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                datasets: [{
+                    label: 'Patient Visits',
+                    data: [65, 78, 90, 81, 96, 105, 112, 108, 95, 87, 92, 98],
+                    backgroundColor: 'rgba(25, 135, 84, 0.2)',
+                    borderColor: 'rgba(25, 135, 84, 1)',
+                    borderWidth: 2,
+                    tension: 0.4,
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+
+        // Diagnosis Distribution Chart
+        const diagnosisCtx = document.getElementById('diagnosisChart').getContext('2d');
+        new Chart(diagnosisCtx, {
+            type: 'pie',
+            data: {
+                labels: ['Hypertension', 'Diabetes', 'Migraine', 'Asthma', 'Back Pain', 'Others'],
+                datasets: [{
+                    data: [142, 98, 76, 65, 58, 345],
+                    backgroundColor: [
+                        'rgba(25, 135, 84, 0.8)',
+                        'rgba(13, 202, 240, 0.8)',
+                        'rgba(255, 193, 7, 0.8)',
+                        'rgba(220, 53, 69, 0.8)',
+                        'rgba(111, 66, 193, 0.8)',
+                        'rgba(108, 117, 125, 0.8)'
+                    ],
+                    borderColor: [
+                        'rgba(25, 135, 84, 1)',
+                        'rgba(13, 202, 240, 1)',
+                        'rgba(255, 193, 7, 1)',
+                        'rgba(220, 53, 69, 1)',
+                        'rgba(111, 66, 193, 1)',
+                        'rgba(108, 117, 125, 1)'
+                    ],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'right'
+                    }
+                }
+            }
+        });
+
+        // Age Group Distribution Chart
+        const ageGroupCtx = document.getElementById('ageGroupChart').getContext('2d');
+        new Chart(ageGroupCtx, {
+            type: 'bar',
+            data: {
+                labels: ['0-18', '19-30', '31-45', '46-60', '61-75', '75+'],
+                datasets: [{
+                    label: 'Number of Patients',
+                    data: [45, 78, 95, 112, 87, 25],
+                    backgroundColor: 'rgba(25, 135, 84, 0.7)',
+                    borderColor: 'rgba(25, 135, 84, 1)',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+
+        // Appointment Status Chart
+        const appointmentStatusCtx = document.getElementById('appointmentStatusChart').getContext('2d');
+        new Chart(appointmentStatusCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Completed', 'Scheduled', 'Cancelled', 'No-show'],
+                datasets: [{
+                    data: [856, 142, 65, 28],
+                    backgroundColor: [
+                        'rgba(25, 135, 84, 0.8)',
+                        'rgba(13, 202, 240, 0.8)',
+                        'rgba(220, 53, 69, 0.8)',
+                        'rgba(255, 193, 7, 0.8)'
+                    ],
+                    borderColor: [
+                        'rgba(25, 135, 84, 1)',
+                        'rgba(13, 202, 240, 1)',
+                        'rgba(220, 53, 69, 1)',
+                        'rgba(255, 193, 7, 1)'
+                    ],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    }
+                }
+            }
+        });
+
+        // Revenue Analysis Chart
+        const revenueCtx = document.getElementById('revenueChart').getContext('2d');
+        new Chart(revenueCtx, {
+            type: 'bar',
+            data: {
+                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                datasets: [{
+                    label: 'Revenue ($)',
+                    data: [12500, 14200, 15800, 13900, 16200, 17500, 18200, 17800, 16500, 15200, 15900, 16800],
+                    backgroundColor: 'rgba(25, 135, 84, 0.7)',
+                    borderColor: 'rgba(25, 135, 84, 1)',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function(value) {
+                                return '$' + value.toLocaleString();
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    });
+
+    // Date filter functions
+    function setDateRange(range) {
+        const today = new Date();
+        let fromDate = new Date();
+        
+        switch(range) {
+            case 'week':
+                fromDate.setDate(today.getDate() - 7);
+                break;
+            case 'month':
+                fromDate.setMonth(today.getMonth() - 1);
+                break;
+            case 'quarter':
+                fromDate.setMonth(today.getMonth() - 3);
+                break;
+            case 'year':
+                fromDate.setFullYear(today.getFullYear() - 1);
+                break;
+        }
+        
+        document.getElementById('fromDate').value = fromDate.toISOString().split('T')[0];
+        document.getElementById('toDate').value = today.toISOString().split('T')[0];
+    }
+
+    function applyDateFilter() {
+        const fromDate = document.getElementById('fromDate').value;
+        const toDate = document.getElementById('toDate').value;
+        
+        if (fromDate && toDate) {
+            // In a real application, this would make an AJAX request to fetch filtered data
+            alert(`Applying filter from ${fromDate} to ${toDate}`);
+            
+            // Here you would update the charts with new data based on the selected date range
+            // For demonstration, we'll just show an alert
+        } else {
+            alert('Please select both from and to dates');
+        }
+    }
+
+    // Set default date range to last month
+    setDateRange('month');
+</script>
+{% endblock %}

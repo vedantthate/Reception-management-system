@@ -1,0 +1,157 @@
+{% if messages %}
+<div class="message-container position-fixed top-0 start-50 translate-middle-x mt-3"
+     style="z-index: 9999; width: 90%; max-width: 500px;">
+    
+    {% for message in messages %}
+    <div class="alert alert-{{ message.tags }} 
+                d-flex align-items-center 
+                alert-dismissible fade show 
+                animate__animated animate__fadeInDown"
+         role="alert"
+         data-bs-auto-dismiss="5000">
+         
+        <!-- Icon -->
+        <div class="icon-wrapper me-3">
+            <i class="
+                {% if message.tags == 'success' %}bi bi-check-circle-fill text-success{% endif %}
+                {% if message.tags == 'error' or message.tags == 'danger' %}bi bi-x-circle-fill text-danger{% endif %}
+                {% if message.tags == 'warning' %}bi bi-exclamation-triangle-fill text-warning{% endif %}
+                {% if message.tags == 'info' %}bi bi-info-circle-fill text-info{% endif %}
+            fs-4"></i>
+        </div>
+
+        <!-- Message Body -->
+        <div class="message-content flex-grow-1">
+            <strong class="text-uppercase">
+                {% if message.tags == 'success' %}Success!{% endif %}
+                {% if message.tags == 'error' or message.tags == 'danger' %}Error!{% endif %}
+                {% if message.tags == 'warning' %}Warning!{% endif %}
+                {% if message.tags == 'info' %}Info{% endif %}
+            </strong>
+            <div class="message-text">{{ message }}</div>
+        </div>
+
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+
+        <!-- Progress Bar -->
+        <div class="progress position-absolute bottom-0 start-0 w-100 rounded-0" style="height: 3px;">
+            <div class="progress-bar bg-{{ message.tags }}" role="progressbar"></div>
+        </div>
+
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+
+<style>
+/* Enhanced message styling */
+.alert {
+    border: none;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    padding: 16px 20px;
+    position: relative;
+    overflow: hidden;
+}
+
+.alert-success {
+    background-color: #d1e7dd;
+    color: #0f5132;
+}
+
+.alert-danger {
+    background-color: #f8d7da;
+    color: #842029;
+}
+
+.alert-warning {
+    background-color: #fff3cd;
+    color: #664d03;
+}
+
+.alert-info {
+    background-color: #cff4fc;
+    color: #055160;
+}
+
+.icon-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background-color: rgba(255, 255, 255, 0.7);
+}
+
+.message-content {
+    padding-right: 10px;
+}
+
+.message-text {
+    font-size: 0.95rem;
+    margin-top: 4px;
+}
+
+.btn-close {
+    position: relative;
+    z-index: 10;
+}
+
+.progress {
+    height: 3px !important;
+}
+
+.progress-bar {
+    transition: width 5s linear;
+    animation: progress-countdown 5s linear forwards;
+}
+
+@keyframes progress-countdown {
+    from { width: 100%; }
+    to { width: 0%; }
+}
+
+/* Responsive adjustments */
+@media (max-width: 576px) {
+    .alert {
+        padding: 12px 16px;
+    }
+    
+    .icon-wrapper {
+        width: 32px;
+        height: 32px;
+    }
+    
+    .message-text {
+        font-size: 0.9rem;
+    }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const alerts = document.querySelectorAll('.alert[data-bs-auto-dismiss]');
+    
+    alerts.forEach(function(alert) {
+        const delay = parseInt(alert.getAttribute('data-bs-auto-dismiss')) || 5000;
+        const progressBar = alert.querySelector('.progress-bar');
+        
+        // Set up auto-dismiss
+        const bsAlert = new bootstrap.Alert(alert);
+        const timeoutId = setTimeout(() => bsAlert.close(), delay);
+        
+        // Clear timeout if user manually closes
+        alert.addEventListener('close.bs.alert', function () {
+            clearTimeout(timeoutId);
+        });
+        
+        // Animate progress bar
+        if (progressBar) {
+            progressBar.style.width = '0%';
+            progressBar.style.transition = `width ${delay}ms linear`;
+        }
+    });
+});
+</script>

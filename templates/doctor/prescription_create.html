@@ -1,0 +1,492 @@
+{% extends 'doctor/base.html' %}
+
+{% block title %}Create Prescription - Doctor Dashboard{% endblock %}
+
+{% block content %}
+    <!-- Page Header -->
+    <div class="page-header mb-4">
+        <h2 class="mb-0">Create New Prescription</h2>
+        <p class="text-muted">Fill in the details to create a new prescription</p>
+    </div>
+
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'doctor_dashboard' %}">Dashboard</a></li>
+            <li class="breadcrumb-item"><a href="#">Prescriptions</a></li>
+            <li class="breadcrumb-item active">Create New</li>
+        </ol>
+    </nav>
+
+    <!-- Prescription Form -->
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Prescription Details</h5>
+                </div>
+                <div class="card-body">
+                    <form id="prescriptionForm">
+                        <!-- Patient Selection -->
+                        <div class="mb-4">
+                            <label class="form-label">Select Patient</label>
+                            <select class="form-select" id="patientSelect" required>
+                                <option value="">Choose a patient...</option>
+                                <option value="P1001">John Smith (ID: P1001) - Male, 45</option>
+                                <option value="P1002">Emily Johnson (ID: P1002) - Female, 32</option>
+                                <option value="P1003">Michael Brown (ID: P1003) - Male, 28</option>
+                                <option value="P1004">Sarah Davis (ID: P1004) - Female, 51</option>
+                                <option value="P1005">Robert Wilson (ID: P1005) - Male, 37</option>
+                            </select>
+                        </div>
+
+                        <!-- Diagnosis -->
+                        <div class="mb-4">
+                            <label class="form-label">Diagnosis</label>
+                            <input type="text" class="form-control" id="diagnosis" placeholder="Enter diagnosis" required>
+                        </div>
+
+                        <!-- Medications Section -->
+                        <div class="mb-4">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <label class="form-label mb-0">Medications</label>
+                                <button type="button" class="btn btn-sm btn-outline-primary" onclick="addMedication()">
+                                    <i class="fas fa-plus me-1"></i>Add Medication
+                                </button>
+                            </div>
+                            
+                            <div id="medicationsContainer">
+                                <!-- Medication 1 -->
+                                <div class="medication-item card mb-3">
+                                    <div class="card-body">
+                                        <div class="row g-3">
+                                            <div class="col-md-4">
+                                                <label class="form-label">Medication Name</label>
+                                                <input type="text" class="form-control medication-name" placeholder="e.g., Paracetamol" required>
+                                            </div>
+                                            <div class="col-md-2">
+                                                <label class="form-label">Strength</label>
+                                                <input type="text" class="form-control medication-strength" placeholder="e.g., 500mg" required>
+                                            </div>
+                                            <div class="col-md-2">
+                                                <label class="form-label">Form</label>
+                                                <select class="form-select medication-form" required>
+                                                    <option value="">Select</option>
+                                                    <option value="tablet">Tablet</option>
+                                                    <option value="capsule">Capsule</option>
+                                                    <option value="syrup">Syrup</option>
+                                                    <option value="injection">Injection</option>
+                                                    <option value="cream">Cream</option>
+                                                    <option value="drops">Drops</option>
+                                                </select>
+                                            </div>
+                                            <div class="col-md-2">
+                                                <label class="form-label">Quantity</label>
+                                                <input type="number" class="form-control medication-quantity" placeholder="e.g., 30" required>
+                                            </div>
+                                            <div class="col-md-2 d-flex align-items-end">
+                                                <button type="button" class="btn btn-outline-danger w-100" onclick="removeMedication(this)">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                        <div class="row g-3 mt-2">
+                                            <div class="col-md-6">
+                                                <label class="form-label">Dosage Instructions</label>
+                                                <input type="text" class="form-control medication-dosage" placeholder="e.g., Take 1 tablet twice daily" required>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label">Duration</label>
+                                                <input type="text" class="form-control medication-duration" placeholder="e.g., 7 days" required>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Additional Instructions -->
+                        <div class="mb-4">
+                            <label class="form-label">Additional Instructions</label>
+                            <textarea class="form-control" id="additionalInstructions" rows="3" placeholder="Any additional instructions for the patient..."></textarea>
+                        </div>
+
+                        <!-- Prescription Validity -->
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <label class="form-label">Prescription Date</label>
+                                <input type="date" class="form-control" id="prescriptionDate" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Valid Until</label>
+                                <input type="date" class="form-control" id="validUntil" required>
+                            </div>
+                        </div>
+
+                        <!-- Submit Buttons -->
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save me-2"></i>Save Prescription
+                            </button>
+                            <button type="button" class="btn btn-success" onclick="saveAndPrint()">
+                                <i class="fas fa-print me-2"></i>Save & Print
+                            </button>
+                            <button type="button" class="btn btn-outline-secondary" onclick="resetForm()">
+                                <i class="fas fa-redo me-2"></i>Reset
+                            </button>
+                            <a href="#" class="btn btn-outline-danger">
+                                <i class="fas fa-times me-2"></i>Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Sidebar -->
+        <div class="col-lg-4">
+            <!-- Patient Info Card -->
+            <div class="card mb-4" id="patientInfoCard" style="display: none;">
+                <div class="card-header">
+                    <h5 class="mb-0">Patient Information</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex align-items-center mb-3">
+                        <img src="https://picsum.photos/seed/patient/80/80.jpg" alt="Patient" class="rounded-circle me-3" width="80" height="80">
+                        <div>
+                            <h5 class="mb-1" id="patientName">John Smith</h5>
+                            <p class="text-muted mb-0" id="patientDetails">Male, 45 years</p>
+                            <p class="text-muted mb-0" id="patientId">ID: P1001</p>
+                        </div>
+                    </div>
+                    <div class="row g-2">
+                        <div class="col-6">
+                            <small class="text-muted d-block">Blood Group</small>
+                            <span id="patientBloodGroup">O+</span>
+                        </div>
+                        <div class="col-6">
+                            <small class="text-muted d-block">Allergies</small>
+                            <span id="patientAllergies">None</span>
+                        </div>
+                        <div class="col-6">
+                            <small class="text-muted d-block">Last Visit</small>
+                            <span id="patientLastVisit">2023-06-15</span>
+                        </div>
+                        <div class="col-6">
+                            <small class="text-muted d-block">Conditions</small>
+                            <span id="patientConditions">Hypertension</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Common Medications -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Common Medications</h5>
+                </div>
+                <div class="card-body">
+                    <div class="list-group list-group-flush">
+                        <a href="#" class="list-group-item list-group-item-action" onclick="addCommonMedication('Paracetamol', '500mg', 'tablet')">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h6 class="mb-1">Paracetamol</h6>
+                                    <small class="text-muted">Pain relief, fever</small>
+                                </div>
+                                <i class="fas fa-plus-circle text-primary"></i>
+                            </div>
+                        </a>
+                        <a href="#" class="list-group-item list-group-item-action" onclick="addCommonMedication('Amoxicillin', '500mg', 'capsule')">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h6 class="mb-1">Amoxicillin</h6>
+                                    <small class="text-muted">Antibiotic</small>
+                                </div>
+                                <i class="fas fa-plus-circle text-primary"></i>
+                            </div>
+                        </a>
+                        <a href="#" class="list-group-item list-group-item-action" onclick="addCommonMedication('Ibuprofen', '400mg', 'tablet')">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h6 class="mb-1">Ibuprofen</h6>
+                                    <small class="text-muted">Anti-inflammatory</small>
+                                </div>
+                                <i class="fas fa-plus-circle text-primary"></i>
+                            </div>
+                        </a>
+                        <a href="#" class="list-group-item list-group-item-action" onclick="addCommonMedication('Omeprazole', '20mg', 'capsule')">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h6 class="mb-1">Omeprazole</h6>
+                                    <small class="text-muted">Acid reflux</small>
+                                </div>
+                                <i class="fas fa-plus-circle text-primary"></i>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Tips -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Prescription Tips</h5>
+                </div>
+                <div class="card-body">
+                    <ul class="mb-0">
+                        <li>Always check for patient allergies before prescribing</li>
+                        <li>Consider potential drug interactions</li>
+                        <li>Provide clear dosage instructions</li>
+                        <li>Specify duration of treatment</li>
+                        <li>Include any necessary warnings</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Set default prescription date to today
+    document.addEventListener('DOMContentLoaded', function() {
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('prescriptionDate').value = today;
+        
+        // Set valid until to 30 days from now
+        const validUntil = new Date();
+        validUntil.setDate(validUntil.getDate() + 30);
+        document.getElementById('validUntil').value = validUntil.toISOString().split('T')[0];
+    });
+
+    // Patient selection handler
+    document.getElementById('patientSelect').addEventListener('change', function() {
+        const patientCard = document.getElementById('patientInfoCard');
+        if (this.value) {
+            patientCard.style.display = 'block';
+            // In a real application, you would fetch patient data based on selection
+            // For demo, we'll just show the card
+        } else {
+            patientCard.style.display = 'none';
+        }
+    });
+
+    // Add new medication
+    function addMedication() {
+        const container = document.getElementById('medicationsContainer');
+        const medicationCount = container.children.length + 1;
+        
+        const medicationHtml = `
+            <div class="medication-item card mb-3">
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label">Medication Name</label>
+                            <input type="text" class="form-control medication-name" placeholder="e.g., Paracetamol" required>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">Strength</label>
+                            <input type="text" class="form-control medication-strength" placeholder="e.g., 500mg" required>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">Form</label>
+                            <select class="form-select medication-form" required>
+                                <option value="">Select</option>
+                                <option value="tablet">Tablet</option>
+                                <option value="capsule">Capsule</option>
+                                <option value="syrup">Syrup</option>
+                                <option value="injection">Injection</option>
+                                <option value="cream">Cream</option>
+                                <option value="drops">Drops</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">Quantity</label>
+                            <input type="number" class="form-control medication-quantity" placeholder="e.g., 30" required>
+                        </div>
+                        <div class="col-md-2 d-flex align-items-end">
+                            <button type="button" class="btn btn-outline-danger w-100" onclick="removeMedication(this)">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="row g-3 mt-2">
+                        <div class="col-md-6">
+                            <label class="form-label">Dosage Instructions</label>
+                            <input type="text" class="form-control medication-dosage" placeholder="e.g., Take 1 tablet twice daily" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Duration</label>
+                            <input type="text" class="form-control medication-duration" placeholder="e.g., 7 days" required>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+        
+        container.insertAdjacentHTML('beforeend', medicationHtml);
+    }
+
+    // Remove medication
+    function removeMedication(button) {
+        const container = document.getElementById('medicationsContainer');
+        if (container.children.length > 1) {
+            button.closest('.medication-item').remove();
+        } else {
+            alert('At least one medication is required');
+        }
+    }
+
+    // Add common medication
+    function addCommonMedication(name, strength, form) {
+        // Check if we have an empty medication slot
+        const medications = document.querySelectorAll('.medication-item');
+        let emptySlot = null;
+        
+        for (let med of medications) {
+            const nameInput = med.querySelector('.medication-name');
+            if (!nameInput.value) {
+                emptySlot = med;
+                break;
+            }
+        }
+        
+        if (!emptySlot) {
+            addMedication();
+            emptySlot = document.querySelector('.medication-item:last-child');
+        }
+        
+        emptySlot.querySelector('.medication-name').value = name;
+        emptySlot.querySelector('.medication-strength').value = strength;
+        emptySlot.querySelector('.medication-form').value = form;
+        
+        // Scroll to the medication
+        emptySlot.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    // Form submission
+    document.getElementById('prescriptionForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        // Validate form
+        const patient = document.getElementById('patientSelect').value;
+        if (!patient) {
+            alert('Please select a patient');
+            return;
+        }
+        
+        // Collect medications data
+        const medications = [];
+        document.querySelectorAll('.medication-item').forEach(item => {
+            const name = item.querySelector('.medication-name').value;
+            if (name) {
+                medications.push({
+                    name: name,
+                    strength: item.querySelector('.medication-strength').value,
+                    form: item.querySelector('.medication-form').value,
+                    quantity: item.querySelector('.medication-quantity').value,
+                    dosage: item.querySelector('.medication-dosage').value,
+                    duration: item.querySelector('.medication-duration').value
+                });
+            }
+        });
+        
+        if (medications.length === 0) {
+            alert('Please add at least one medication');
+            return;
+        }
+        
+        // In a real application, you would send this data to the server
+        console.log('Prescription Data:', {
+            patient: patient,
+            diagnosis: document.getElementById('diagnosis').value,
+            medications: medications,
+            additionalInstructions: document.getElementById('additionalInstructions').value,
+            prescriptionDate: document.getElementById('prescriptionDate').value,
+            validUntil: document.getElementById('validUntil').value
+        });
+        
+        alert('Prescription created successfully!');
+        // Redirect to prescriptions list or show success message
+    });
+
+    // Save and Print
+    function saveAndPrint() {
+        // First validate and save the form
+        const form = document.getElementById('prescriptionForm');
+        if (form.checkValidity()) {
+            // In a real application, save to database first
+            alert('Prescription saved and opening print dialog...');
+            // window.print();
+        } else {
+            form.reportValidity();
+        }
+    }
+
+    // Reset form
+    function resetForm() {
+        if (confirm('Are you sure you want to reset the form? All data will be lost.')) {
+            document.getElementById('prescriptionForm').reset();
+            document.getElementById('patientInfoCard').style.display = 'none';
+            
+            // Reset medications to just one
+            const container = document.getElementById('medicationsContainer');
+            container.innerHTML = `
+                <div class="medication-item card mb-3">
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label class="form-label">Medication Name</label>
+                                <input type="text" class="form-control medication-name" placeholder="e.g., Paracetamol" required>
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label">Strength</label>
+                                <input type="text" class="form-control medication-strength" placeholder="e.g., 500mg" required>
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label">Form</label>
+                                <select class="form-select medication-form" required>
+                                    <option value="">Select</option>
+                                    <option value="tablet">Tablet</option>
+                                    <option value="capsule">Capsule</option>
+                                    <option value="syrup">Syrup</option>
+                                    <option value="injection">Injection</option>
+                                    <option value="cream">Cream</option>
+                                    <option value="drops">Drops</option>
+                                </select>
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label">Quantity</label>
+                                <input type="number" class="form-control medication-quantity" placeholder="e.g., 30" required>
+                            </div>
+                            <div class="col-md-2 d-flex align-items-end">
+                                <button type="button" class="btn btn-outline-danger w-100" onclick="removeMedication(this)">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="row g-3 mt-2">
+                            <div class="col-md-6">
+                                <label class="form-label">Dosage Instructions</label>
+                                <input type="text" class="form-control medication-dosage" placeholder="e.g., Take 1 tablet twice daily" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Duration</label>
+                                <input type="text" class="form-control medication-duration" placeholder="e.g., 7 days" required>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            // Reset dates
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('prescriptionDate').value = today;
+            
+            const validUntil = new Date();
+            validUntil.setDate(validUntil.getDate() + 30);
+            document.getElementById('validUntil').value = validUntil.toISOString().split('T')[0];
+        }
+    }
+</script>
+{% endblock %}

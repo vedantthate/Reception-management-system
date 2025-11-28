@@ -1,0 +1,155 @@
+<!-- Top Bar -->
+<div class="top-bar">
+    <div class="search-bar">
+        <i class="fas fa-search"></i>
+        <input type="text" placeholder="Search patients, records...">
+    </div>
+
+    <div class="top-bar-actions">        
+        <!-- User Dropdown -->
+        <div class="user-dropdown">
+            <button class="user-menu" onclick="toggleUserDropdown()">
+                <img src="https://picsum.photos/seed/doctor/35/35.jpg" alt="User">
+                <span>Dr. Chen</span>
+                <i class="fas fa-chevron-down"></i>
+            </button>
+            <div class="dropdown-menu" id="userDropdown">
+                <a href="#" class="dropdown-item">
+                    <i class="fas fa-user"></i>
+                    <span>Profile</span>
+                </a>
+                <a href="#" class="dropdown-item">
+                    <i class="fas fa-cog"></i>
+                    <span>Settings</span>
+                </a>
+                <div class="dropdown-divider"></div>
+                <a href="{% url 'logout' %}" class="dropdown-item">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Logout</span>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Top Bar */
+    .top-bar {
+        background: white;
+        border-radius: 10px;
+        padding: 15px 20px;
+        margin-bottom: 20px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .search-bar {
+        position: relative;
+        width: 300px;
+    }
+
+    .search-bar input {
+        width: 100%;
+        padding: 8px 15px 8px 40px;
+        border: 1px solid #ddd;
+        border-radius: 20px;
+        outline: none;
+        transition: all 0.3s ease;
+    }
+
+    .search-bar input:focus {
+        border-color: var(--doctor-color);
+        box-shadow: 0 0 0 3px rgba(25, 135, 84, 0.1);
+    }
+
+    .search-bar i {
+        position: absolute;
+        left: 15px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #6c757d;
+    }
+
+    .top-bar-actions {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    /* User Dropdown */
+    .user-dropdown {
+        position: relative;
+    }
+
+    .user-menu {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        cursor: pointer;
+        background: none;
+        border: none;
+        padding: 5px 10px;
+        border-radius: 5px;
+        transition: background 0.3s ease;
+    }
+
+    .user-menu:hover {
+        background: #f8f9fa;
+    }
+
+    .user-menu img {
+        width: 35px;
+        height: 35px;
+        border-radius: 50%;
+    }
+
+    .user-menu span {
+        font-weight: 500;
+    }
+
+    .dropdown-menu {
+        position: absolute;
+        right: 0;
+        top: 100%;
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        min-width: 200px;
+        z-index: 1000;
+        display: none;
+        padding: 10px 0;
+        margin-top: 5px;
+    }
+
+    .dropdown-menu.show {
+        display: block;
+    }
+
+    .dropdown-item {
+        display: flex;
+        align-items: center;
+        padding: 10px 20px;
+        color: #333;
+        text-decoration: none;
+        transition: background 0.3s ease;
+    }
+
+    .dropdown-item:hover {
+        background: var(--doctor-light);
+        color: var(--doctor-color);
+    }
+
+    .dropdown-item i {
+        margin-right: 10px;
+        width: 20px;
+        text-align: center;
+    }
+
+    .dropdown-divider {
+        height: 1px;
+        background: #eee;
+        margin: 5px 0;
+    }
+</style>

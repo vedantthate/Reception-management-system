@@ -1,0 +1,726 @@
+{% extends 'doctor/base.html' %}
+
+{% block title %}Patient List - Medical System{% endblock %}
+
+{% block content %}
+    <style>
+        /* Patient List Container */
+        .patient-list-container {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            padding: 30px;
+            margin-bottom: 30px;
+            margin-left: 60px;
+            width: 90%;
+            margin-top: 80px;
+        }
+
+        .list-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .list-header h4 {
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .list-header p {
+            color: #6c757d;
+            margin: 0;
+        }
+
+        /* Search and Filter Section */
+        .search-filter-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .search-box {
+            position: relative;
+            width: 300px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 10px 15px 10px 40px;
+            border: 1px solid #ddd;
+            border-radius: 20px;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .search-box input:focus {
+            border-color: var(--nurse-color);
+            box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.1);
+        }
+
+        .search-box i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #6c757d;
+        }
+
+        .filter-options {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .filter-select {
+            padding: 8px 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .filter-select:focus {
+            border-color: var(--nurse-color);
+            box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.1);
+        }
+
+        .btn-add-patient {
+            background: var(--nurse-color);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-add-patient:hover {
+            background: #0a58ca;
+        }
+
+        /* Patient Table */
+        .table-responsive {
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .patient-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .patient-table thead {
+            background: #f8f9fa;
+        }
+
+        .patient-table th {
+            padding: 15px 10px;
+            text-align: left;
+            font-weight: 600;
+            color: #495057;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            border-bottom: 2px solid #dee2e6;
+        }
+
+        .patient-table td {
+            padding: 15px 10px;
+            vertical-align: middle;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        .patient-table tbody tr:hover {
+            background: var(--nurse-light);
+        }
+
+        .patient-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .patient-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .patient-details h6 {
+            margin: 0;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .patient-details p {
+            margin: 0;
+            font-size: 0.85rem;
+            color: #6c757d;
+        }
+
+        .status-badge {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            display: inline-block;
+        }
+
+        .status-badge.active {
+            background: #d1e7dd;
+            color: #0f5132;
+        }
+
+        .status-badge.inactive {
+            background: #f8d7da;
+            color: #842029;
+        }
+
+        .status-badge.pending {
+            background: #fff3cd;
+            color: #664d03;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-action {
+            width: 32px;
+            height: 32px;
+            border-radius: 5px;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-view {
+            background: var(--nurse-light);
+            color: var(--nurse-color);
+        }
+
+        .btn-view:hover {
+            background: var(--nurse-color);
+            color: white;
+        }
+
+        .btn-edit {
+            background: #e9ecef;
+            color: #495057;
+        }
+
+        .btn-edit:hover {
+            background: #495057;
+            color: white;
+        }
+
+        .btn-delete {
+            background: #f8d7da;
+            color: #842029;
+        }
+
+        .btn-delete:hover {
+            background: #842029;
+            color: white;
+        }
+
+        /* Pagination */
+        .pagination-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 25px;
+            padding-top: 15px;
+            border-top: 1px solid #eee;
+        }
+
+        .pagination-info {
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+
+        .pagination {
+            display: flex;
+            gap: 5px;
+        }
+
+        .page-link {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            color: #495057;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .page-link:hover {
+            background: var(--nurse-light);
+            color: var(--nurse-color);
+            border-color: var(--nurse-color);
+        }
+
+        .page-link.active {
+            background: var(--nurse-color);
+            color: white;
+            border-color: var(--nurse-color);
+        }
+
+        /* Responsive */
+        @media (max-width: 992px) {
+            .patient-list-container {
+                margin-left: 20px;
+                width: calc(100% - 40px);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .search-filter-section {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .search-box {
+                width: 100%;
+            }
+
+            .filter-options {
+                justify-content: space-between;
+            }
+
+            .list-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+
+            .btn-add-patient {
+                align-self: flex-end;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .patient-table {
+                font-size: 0.9rem;
+            }
+
+            .patient-table th,
+            .patient-table td {
+                padding: 10px 5px;
+            }
+
+            .patient-info {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 5px;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+                gap: 5px;
+            }
+
+            .pagination-container {
+                flex-direction: column;
+                gap: 15px;
+            }
+        }
+    </style>
+
+    <!-- Patient List Container -->
+    <div class="patient-list-container">
+        <div class="list-header">
+            <div>
+                <h4><i class="fas fa-users me-2"></i>Patient List</h4>
+                <p>View and manage all registered patients</p>
+            </div>
+            <a href="{% url 'patient_registration' %}" class="btn-add-patient">
+                <i class="fas fa-plus"></i>
+                Add New Patient
+            </a>
+        </div>
+
+        <!-- Search and Filter Section -->
+        <div class="search-filter-section">
+            <div class="search-box">
+                <i class="fas fa-search"></i>
+                <input type="text" placeholder="Search patients by name, ID...">
+            </div>
+            <div class="filter-options">
+                <select class="filter-select">
+                    <option value="">All Status</option>
+                    <option value="active">Active</option>
+                    <option value="inactive">Inactive</option>
+                    <option value="pending">Pending</option>
+                </select>
+                <select class="filter-select">
+                    <option value="">All Genders</option>
+                    <option value="male">Male</option>
+                    <option value="female">Female</option>
+                    <option value="other">Other</option>
+                </select>
+                <select class="filter-select">
+                    <option value="">Sort By</option>
+                    <option value="name">Name</option>
+                    <option value="date">Registration Date</option>
+                    <option value="age">Age</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Patient Table -->
+        <div class="table-responsive">
+            <table class="patient-table">
+                <thead>
+                    <tr>
+                        <th>Patient</th>
+                        <th>ID</th>
+                        <th>Age</th>
+                        <th>Gender</th>
+                        <th>Registration Date</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>
+                            <div class="patient-info">
+                                <img src="https://picsum.photos/seed/patient1/40/40.jpg" alt="Patient" class="patient-avatar">
+                                <div class="patient-details">
+                                    <h6>John Smith</h6>
+                                    <p>john.smith@example.com</p>
+                                </div>
+                            </div>
+                        </td>
+                        <td>P1001</td>
+                        <td>45</td>
+                        <td>Male</td>
+                        <td>2023-06-15</td>
+                        <td><span class="status-badge active">Active</span></td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="btn-action btn-view" title="View">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                <button class="btn-action btn-edit" title="Edit">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="btn-action btn-delete" title="Delete">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <div class="patient-info">
+                                <img src="https://picsum.photos/seed/patient2/40/40.jpg" alt="Patient" class="patient-avatar">
+                                <div class="patient-details">
+                                    <h6>Emily Johnson</h6>
+                                    <p>emily.johnson@example.com</p>
+                                </div>
+                            </div>
+                        </td>
+                        <td>P1002</td>
+                        <td>32</td>
+                        <td>Female</td>
+                        <td>2023-06-14</td>
+                        <td><span class="status-badge active">Active</span></td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="btn-action btn-view" title="View">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                <button class="btn-action btn-edit" title="Edit">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="btn-action btn-delete" title="Delete">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <div class="patient-info">
+                                <img src="https://picsum.photos/seed/patient3/40/40.jpg" alt="Patient" class="patient-avatar">
+                                <div class="patient-details">
+                                    <h6>Michael Brown</h6>
+                                    <p>michael.brown@example.com</p>
+                                </div>
+                            </div>
+                        </td>
+                        <td>P1003</td>
+                        <td>28</td>
+                        <td>Male</td>
+                        <td>2023-06-13</td>
+                        <td><span class="status-badge pending">Pending</span></td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="btn-action btn-view" title="View">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                <button class="btn-action btn-edit" title="Edit">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="btn-action btn-delete" title="Delete">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <div class="patient-info">
+                                <img src="https://picsum.photos/seed/patient4/40/40.jpg" alt="Patient" class="patient-avatar">
+                                <div class="patient-details">
+                                    <h6>Sarah Davis</h6>
+                                    <p>sarah.davis@example.com</p>
+                                </div>
+                            </div>
+                        </td>
+                        <td>P1004</td>
+                        <td>51</td>
+                        <td>Female</td>
+                        <td>2023-06-12</td>
+                        <td><span class="status-badge active">Active</span></td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="btn-action btn-view" title="View">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                <button class="btn-action btn-edit" title="Edit">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="btn-action btn-delete" title="Delete">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <div class="patient-info">
+                                <img src="https://picsum.photos/seed/patient5/40/40.jpg" alt="Patient" class="patient-avatar">
+                                <div class="patient-details">
+                                    <h6>Robert Wilson</h6>
+                                    <p>robert.wilson@example.com</p>
+                                </div>
+                            </div>
+                        </td>
+                        <td>P1005</td>
+                        <td>37</td>
+                        <td>Male</td>
+                        <td>2023-06-11</td>
+                        <td><span class="status-badge active">Active</span></td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="btn-action btn-view" title="View">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                <button class="btn-action btn-edit" title="Edit">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="btn-action btn-delete" title="Delete">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <div class="patient-info">
+                                <img src="https://picsum.photos/seed/patient6/40/40.jpg" alt="Patient" class="patient-avatar">
+                                <div class="patient-details">
+                                    <h6>Linda Martinez</h6>
+                                    <p>linda.martinez@example.com</p>
+                                </div>
+                            </div>
+                        </td>
+                        <td>P1006</td>
+                        <td>29</td>
+                        <td>Female</td>
+                        <td>2023-06-10</td>
+                        <td><span class="status-badge inactive">Inactive</span></td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="btn-action btn-view" title="View">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                <button class="btn-action btn-edit" title="Edit">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="btn-action btn-delete" title="Delete">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <div class="patient-info">
+                                <img src="https://picsum.photos/seed/patient7/40/40.jpg" alt="Patient" class="patient-avatar">
+                                <div class="patient-details">
+                                    <h6>James Anderson</h6>
+                                    <p>james.anderson@example.com</p>
+                                </div>
+                            </div>
+                        </td>
+                        <td>P1007</td>
+                        <td>42</td>
+                        <td>Male</td>
+                        <td>2023-06-09</td>
+                        <td><span class="status-badge active">Active</span></td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="btn-action btn-view" title="View">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                <button class="btn-action btn-edit" title="Edit">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="btn-action btn-delete" title="Delete">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <div class="patient-info">
+                                <img src="https://picsum.photos/seed/patient8/40/40.jpg" alt="Patient" class="patient-avatar">
+                                <div class="patient-details">
+                                    <h6>Jennifer Taylor</h6>
+                                    <p>jennifer.taylor@example.com</p>
+                                </div>
+                            </div>
+                        </td>
+                        <td>P1008</td>
+                        <td>35</td>
+                        <td>Female</td>
+                        <td>2023-06-08</td>
+                        <td><span class="status-badge pending">Pending</span></td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="btn-action btn-view" title="View">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                <button class="btn-action btn-edit" title="Edit">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="btn-action btn-delete" title="Delete">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        <div class="pagination-container">
+            <div class="pagination-info">
+                Showing 1 to 8 of 24 patients
+            </div>
+            <div class="pagination">
+                <a href="#" class="page-link active">1</a>
+                <a href="#" class="page-link">2</a>
+                <a href="#" class="page-link">3</a>
+                <a href="#" class="page-link">Next <i class="fas fa-chevron-right ms-1"></i></a>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Set active state for Patient List in sidebar
+    document.addEventListener('DOMContentLoaded', function() {
+        // Remove active class from all links
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.classList.remove('active');
+        });
+        
+        // Add active class to Patient List link
+        const patientListLink = Array.from(document.querySelectorAll('.nav-link')).find(link => 
+            link.textContent.includes('Patient List')
+        );
+        if (patientListLink) {
+            patientListLink.classList.add('active');
+        }
+    });
+
+    // Handle action buttons
+    document.querySelectorAll('.btn-action').forEach(button => {
+        button.addEventListener('click', function() {
+            const action = this.classList.contains('btn-view') ? 'View' : 
+                         this.classList.contains('btn-edit') ? 'Edit' : 'Delete';
+            const patientName = this.closest('tr').querySelector('.patient-details h6').textContent;
+            
+            if (action === 'Delete') {
+                if (confirm(`Are you sure you want to delete patient ${patientName}?`)) {
+                    alert(`Patient ${patientName} has been deleted.`);
+                }
+            } else {
+                alert(`${action} patient: ${patientName}`);
+            }
+        });
+    });
+
+    // Handle search functionality
+    document.querySelector('.search-box input').addEventListener('keyup', function() {
+        const searchTerm = this.value.toLowerCase();
+        const rows = document.querySelectorAll('.patient-table tbody tr');
+        
+        rows.forEach(row => {
+            const patientName = row.querySelector('.patient-details h6').textContent.toLowerCase();
+            const patientId = row.querySelector('td:nth-child(2)').textContent.toLowerCase();
+            
+            if (patientName.includes(searchTerm) || patientId.includes(searchTerm)) {
+                row.style.display = '';
+            } else {
+                row.style.display = 'none';
+            }
+        });
+    });
+
+    // Handle filter changes
+    document.querySelectorAll('.filter-select').forEach(select => {
+        select.addEventListener('change', function() {
+            // In a real application, this would filter the data
+            console.log('Filter changed:', this.value);
+        });
+    });
+
+    // Handle pagination
+    document.querySelectorAll('.page-link').forEach(link => {
+        link.addEventListener('click', function(e) {
+            e.preventDefault();
+            
+            // Remove active class from all links
+            document.querySelectorAll('.page-link').forEach(l => l.classList.remove('active'));
+            
+            // Add active class to clicked link (if not the "Next" link)
+            if (!this.textContent.includes('Next')) {
+                this.classList.add('active');
+            }
+        });
+    });
+</script>
+{% endblock %}

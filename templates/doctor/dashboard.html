@@ -1,0 +1,290 @@
+{% extends 'doctor/base.html' %}
+
+{% block title %}Doctor Dashboard - Medical System{% endblock %}
+
+{% block content %}
+    <!-- Stats Cards -->
+    <div class="stats-container">
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-user-injured"></i>
+            </div>
+            <div class="stat-value">18</div>
+            <div class="stat-label">Patients Today</div>
+            <div class="stat-change positive">
+                <i class="fas fa-arrow-up"></i> 15% from yesterday
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-calendar-check"></i>
+            </div>
+            <div class="stat-value">6</div>
+            <div class="stat-label">Appointments</div>
+            <div class="stat-change positive">
+                <i class="fas fa-arrow-up"></i> 20% from yesterday
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-file-medical"></i>
+            </div>
+            <div class="stat-value">12</div>
+            <div class="stat-label">Reports</div>
+            <div class="stat-change positive">
+                <i class="fas fa-arrow-up"></i> 8% from yesterday
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-pills"></i>
+            </div>
+            <div class="stat-value">8</div>
+            <div class="stat-label">Prescriptions</div>
+            <div class="stat-change negative">
+                <i class="fas fa-arrow-down"></i> 5% from yesterday
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Section -->
+    <div class="charts-container">
+        <div class="chart-card">
+            <h5>Patient Visits by Day</h5>
+            <div class="chart-container">
+                <canvas id="visitsChart"></canvas>
+            </div>
+        </div>
+
+        <div class="chart-card">
+            <h5>Visit Types Distribution</h5>
+            <div class="chart-container">
+                <canvas id="visitTypesChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Visits Table -->
+    <div class="recent-visits">
+        <div class="card-header">
+            <h5>Recent Patient Visits</h5>
+            <a href="#" class="btn-view-all">View All <i class="fas fa-arrow-right ms-1"></i></a>
+        </div>
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Patient</th>
+                        <th>Age</th>
+                        <th>Gender</th>
+                        <th>Visit Date</th>
+                        <th>Diagnosis</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>
+                            <div class="patient-info">
+                                <img src="https://picsum.photos/seed/patient1/35/35.jpg" alt="Patient" class="patient-avatar">
+                                <div>
+                                    <div class="patient-name">John Smith</div>
+                                    <div class="patient-id">ID: P1001</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>45</td>
+                        <td>Male</td>
+                        <td>2023-06-15</td>
+                        <td>Hypertension</td>
+                        <td><span class="status-badge completed">Completed</span></td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="btn-action btn-view" title="View">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                <button class="btn-action btn-edit" title="Edit">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <div class="patient-info">
+                                <img src="https://picsum.photos/seed/patient2/35/35.jpg" alt="Patient" class="patient-avatar">
+                                <div>
+                                    <div class="patient-name">Emily Johnson</div>
+                                    <div class="patient-id">ID: P1002</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>32</td>
+                        <td>Female</td>
+                        <td>2023-06-14</td>
+                        <td>Migraine</td>
+                        <td><span class="status-badge completed">Completed</span></td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="btn-action btn-view" title="View">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                <button class="btn-action btn-edit" title="Edit">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <div class="patient-info">
+                                <img src="https://picsum.photos/seed/patient3/35/35.jpg" alt="Patient" class="patient-avatar">
+                                <div>
+                                    <div class="patient-name">Michael Brown</div>
+                                    <div class="patient-id">ID: P1003</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>28</td>
+                        <td>Male</td>
+                        <td>2023-06-13</td>
+                        <td>Allergic Reaction</td>
+                        <td><span class="status-badge follow-up">Follow-up</span></td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="btn-action btn-view" title="View">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                <button class="btn-action btn-edit" title="Edit">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <div class="patient-info">
+                                <img src="https://picsum.photos/seed/patient4/35/35.jpg" alt="Patient" class="patient-avatar">
+                                <div>
+                                    <div class="patient-name">Sarah Davis</div>
+                                    <div class="patient-id">ID: P1004</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>51</td>
+                        <td>Female</td>
+                        <td>2023-06-12</td>
+                        <td>Diabetes</td>
+                        <td><span class="status-badge completed">Completed</span></td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="btn-action btn-view" title="View">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                <button class="btn-action btn-edit" title="Edit">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <div class="patient-info">
+                                <img src="https://picsum.photos/seed/patient5/35/35.jpg" alt="Patient" class="patient-avatar">
+                                <div>
+                                    <div class="patient-name">Robert Wilson</div>
+                                    <div class="patient-id">ID: P1005</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>37</td>
+                        <td>Male</td>
+                        <td>2023-06-11</td>
+                        <td>Back Pain</td>
+                        <td><span class="status-badge in-progress">In Progress</span></td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="btn-action btn-view" title="View">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                <button class="btn-action btn-edit" title="Edit">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Initialize Charts
+    document.addEventListener('DOMContentLoaded', function() {
+        // Patient Visits by Day Chart
+        const visitsCtx = document.getElementById('visitsChart').getContext('2d');
+        new Chart(visitsCtx, {
+            type: 'bar',
+            data: {
+                labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                datasets: [{
+                    label: 'Patient Visits',
+                    data: [12, 19, 15, 17, 14, 8, 5],
+                    backgroundColor: 'rgba(25, 135, 84, 0.5)',
+                    borderColor: 'rgba(25, 135, 84, 1)',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+
+        // Visit Types Distribution Chart
+        const visitTypesCtx = document.getElementById('visitTypesChart').getContext('2d');
+        new Chart(visitTypesCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Check-up', 'Follow-up', 'Consultation', 'Emergency'],
+                datasets: [{
+                    data: [35, 25, 30, 10],
+                    backgroundColor: [
+                        'rgba(25, 135, 84, 0.8)',
+                        'rgba(13, 202, 240, 0.8)',
+                        'rgba(255, 193, 7, 0.8)',
+                        'rgba(220, 53, 69, 0.8)'
+                    ],
+                    borderColor: [
+                        'rgba(25, 135, 84, 1)',
+                        'rgba(13, 202, 240, 1)',
+                        'rgba(255, 193, 7, 1)',
+                        'rgba(220, 53, 69, 1)'
+                    ],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    }
+                }
+            }
+        });
+    });
+</script>
+{% endblock %}
